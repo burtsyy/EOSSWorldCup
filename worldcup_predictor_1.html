@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Predictor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#1a1a1a;min-height:100vh}
+.app{max-width:680px;margin:0 auto;padding:0 16px 40px}
+.screen{display:none}.screen.active{display:block}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+.logo{font-size:28px;font-weight:600;color:#1a1a1a;margin-bottom:4px;text-align:center}
+.logo-sub{font-size:14px;color:#666;margin-bottom:2.5rem;text-align:center}
+.pin-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:2rem;width:260px}
+.pin-label{font-size:13px;color:#666;margin-bottom:8px}
+.pin-input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;font-weight:600;border:1px solid #ddd;border-radius:10px;padding:10px;background:#fafafa;outline:none}
+.pin-input:focus{border-color:#1a1a1a}
+.btn-primary{padding:10px 0;font-size:14px;font-weight:600;border-radius:10px;cursor:pointer;background:#1a1a1a;color:#fff;border:none;margin-top:14px;width:100%}
+.btn-primary:hover{background:#333}
+.error-msg{font-size:12px;color:#c0392b;margin-top:8px;text-align:center;min-height:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 0;margin-bottom:4px}
+.topbar-left{font-size:15px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.signout-btn{font-size:12px;color:#999;cursor:pointer;background:none;border:none;padding:0}
+.signout-btn:hover{color:#1a1a1a}
+.tab-bar{display:flex;gap:0;border-bottom:1px solid #e5e5e5;margin-bottom:1.25rem}
+.tab{padding:10px 14px;font-size:13px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap}
+.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a}
+.tab:hover:not(.active){color:#333}
+.badge{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600}
+.badge-easy{background:#d1f5e0;color:#1a6e3c}
+.badge-avg{background:#dbeafe;color:#1e40af}
+.badge-hard{background:#fee2e2;color:#991b1b}
+.badge-locked{background:#f0f0f0;color:#888}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:1rem 1.25rem;margin-bottom:10px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.section-title{font-size:17px;font-weight:600}
+.deadline-badge{font-size:11px;color:#666;background:#f5f5f5;padding:4px 10px;border-radius:8px;border:1px solid #e5e5e5}
+.md-nav{display:flex;gap:5px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center}
+.md-btn{padding:5px 12px;font-size:12px;border-radius:8px;cursor:pointer;background:#f5f5f5;border:1px solid #e5e5e5;color:#666;font-weight:500}
+.md-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.md-btn:hover:not(.active){border-color:#999;color:#333}
+.pick-card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.pick-card.locked{opacity:0.75}
+.pick-meta{font-size:11px;color:#999;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.pick-match{font-size:17px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.pick-date{font-size:12px;color:#999;margin-bottom:14px}
+.pick-options{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.pick-btn{padding:10px 8px;font-size:13px;font-weight:500;border-radius:10px;cursor:pointer;text-align:center;background:#f5f5f5;border:1px solid #e5e5e5;color:#1a1a1a;line-height:1.3}
+.pick-btn:hover:not(:disabled){background:#eee;border-color:#ccc}
+.pick-btn:disabled{cursor:default;opacity:0.5}
+.pick-btn.sel-home{background:#d1f5e0;border-color:#4ade80;color:#1a6e3c;font-weight:600}
+.pick-btn.sel-away{background:#fee2e2;border-color:#fca5a5;color:#991b1b;font-weight:600}
+.draw-btn{padding:9px 10px;font-size:12px;font-weight:500;border-radius:10px;cursor:pointer;background:#f5f5f5;border:1px solid #e5e5e5;color:#666;text-align:center}
+.draw-btn:hover:not(:disabled){border-color:#ccc;color:#333}
+.draw-btn:disabled{cursor:default;opacity:0.5}
+.draw-btn.sel-draw{background:#dbeafe;border-color:#93c5fd;color:#1e40af;font-weight:600}
+.pick-confirm{font-size:12px;text-align:center;margin-top:10px;color:#999}
+.pick-confirm.made{color:#1a6e3c;font-weight:600}
+.diff-pip{display:inline-flex;gap:2px;align-items:center;vertical-align:middle}
+.pip{width:6px;height:6px;border-radius:50%;background:#ddd}
+.pip.on{background:#3b82f6}
+.lboard-table{width:100%;border-collapse:collapse}
+.lboard-table th{font-size:12px;font-weight:600;color:#888;text-align:left;padding:8px 12px;border-bottom:1px solid #e5e5e5}
+.lboard-table td{font-size:13px;padding:10px 12px;border-bottom:1px solid #f0f0f0;color:#1a1a1a}
+.lboard-table tr:last-child td{border-bottom:none}
+.lboard-table .you{background:#fafff5}
+.pts-col{font-weight:700;color:#1d4ed8;text-align:right}
+.rank-col{color:#999;font-weight:600;width:28px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin-bottom:1rem}
+.admin-card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:14px 16px}
+.admin-match{font-size:14px;font-weight:600;margin-bottom:2px}
+.admin-meta{font-size:11px;color:#999;margin-bottom:10px}
+.result-row{display:flex;gap:5px;margin-bottom:8px;align-items:center}
+.result-btn{flex:1;padding:6px;font-size:12px;font-weight:500;border-radius:8px;cursor:pointer;text-align:center;background:#f5f5f5;border:1px solid #e5e5e5;color:#666}
+.result-btn:hover{border-color:#999;color:#333}
+.result-btn.set-win{background:#d1f5e0;border-color:#4ade80;color:#1a6e3c;font-weight:600}
+.result-btn.set-draw{background:#dbeafe;border-color:#93c5fd;color:#1e40af;font-weight:600}
+.picks-summary{font-size:12px;color:#666;border-top:1px solid #f0f0f0;padding-top:8px;margin-top:4px}
+.picks-row{display:flex;justify-content:space-between;padding:2px 0}
+.clear-x{font-size:12px;color:#ccc;cursor:pointer;background:none;border:none;padding:0 2px;flex-shrink:0}
+.clear-x:hover{color:#e74c3c}
+.reset-btn{font-size:11px;color:#999;cursor:pointer;background:none;border:1px solid #e5e5e5;border-radius:8px;padding:4px 10px;margin-left:auto}
+.reset-btn:hover{color:#e74c3c;border-color:#e74c3c}
+.notice{font-size:12px;color:#666;background:#f9f9f9;border:1px solid #e5e5e5;border-radius:10px;padding:10px 14px;margin-bottom:1rem}
+.settings-row{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.settings-input{font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid #e5e5e5;background:#fafafa;color:#1a1a1a;width:100%}
+.settings-input:focus{outline:none;border-color:#1a1a1a}
+.pin-display{font-size:16px;font-weight:700;color:#1a1a1a;font-family:monospace;text-align:center;letter-spacing:4px}
+.fixture-row-inner{display:grid;grid-template-columns:70px 1fr auto auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.fixture-row-inner:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="screen-login" class="screen active">
+  <div class="center">
+    <div class="logo">⚽ World Cup 2026</div>
+    <div class="logo-sub">Group stage predictor</div>
+    <div class="pin-wrap">
+      <div class="pin-label">Enter your PIN to sign in</div>
+      <input class="pin-input" id="pin-input" type="password" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter')tryLogin()" autofocus/>
+      <div class="error-msg" id="login-error"></div>
+      <button class="btn-primary" onclick="tryLogin()">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-player" class="screen">
+  <div class="topbar">
+    <div class="topbar-left" id="player-name-bar"></div>
+    <div class="topbar-right">
+      <span id="player-group-badge"></span>
+      <button class="signout-btn" onclick="signOut()">Sign out</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="playerTab('my-picks',this)">My picks</button>
+    <button class="tab" onclick="playerTab('my-fixtures',this)">My fixtures</button>
+    <button class="tab" onclick="playerTab('standings',this)">Standings</button>
+  </div>
+  <div id="player-my-picks" class="player-section"></div>
+  <div id="player-my-fixtures" class="player-section" style="display:none"></div>
+  <div id="player-standings" class="player-section" style="display:none"></div>
+</div>
+
+<div id="screen-admin" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">⚙ Admin</div>
+    <div class="topbar-right">
+      <button class="signout-btn" onclick="signOut()">Sign out</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="adminTab('results',this)">Results</button>
+    <button class="tab" onclick="adminTab('all-picks',this)">All picks</button>
+    <button class="tab" onclick="adminTab('standings',this)">Standings</button>
+    <button class="tab" onclick="adminTab('settings',this)">Settings</button>
+  </div>
+  <div id="admin-results" class="admin-section"></div>
+  <div id="admin-all-picks" class="admin-section" style="display:none"></div>
+  <div id="admin-standings" class="admin-section" style="display:none"></div>
+  <div id="admin-settings" class="admin-section" style="display:none"></div>
+</div>
+
+</div>
+<script>
+const ADMIN_PIN='0000';
+const GROUP_PINS={'Easy 1':'1111','Easy 2':'2222','Average A':'3333','Average B':'4444','Average C':'5555','Average D':'6666','Average E':'7777','Hard 1':'8888','Hard 2':'9999'};
+const GROUPS={'Easy 1':{type:'easy',avg:1.57},'Easy 2':{type:'easy',avg:1.57},'Average A':{type:'avg',avg:2.14},'Average B':{type:'avg',avg:2.29},'Average C':{type:'avg',avg:2.29},'Average D':{type:'avg',avg:2.14},'Average E':{type:'avg',avg:2.43},'Hard 1':{type:'hard',avg:2.71},'Hard 2':{type:'hard',avg:2.86}};
+const MATCHDAYS=[{md:1,deadline:'11 Jun, 18:00 BST'},{md:2,deadline:'14 Jun, 17:00 BST'},{md:3,deadline:'17 Jun, 17:00 BST'},{md:4,deadline:'20 Jun, 17:00 BST'},{md:5,deadline:'22 Jun, 17:00 BST'},{md:6,deadline:'24 Jun, 17:00 BST'},{md:7,deadline:'26 Jun, 17:00 BST'}];
+const DEADLINE_TIMES=[new Date('2026-06-11T18:00:00+01:00'),new Date('2026-06-14T17:00:00+01:00'),new Date('2026-06-17T17:00:00+01:00'),new Date('2026-06-20T17:00:00+01:00'),new Date('2026-06-22T17:00:00+01:00'),new Date('2026-06-24T17:00:00+01:00'),new Date('2026-06-26T17:00:00+01:00')];
+const FIXTURES={'Easy 1':[{md:1,date:'11 Jun',time:'21:00',t1:'Mexico',t2:'South Africa',diff:1},{md:2,date:'16 Jun',time:'03:00',t1:'Iran',t2:'New Zealand',diff:2},{md:3,date:'18 Jun',time:'04:00',t1:'Uzbekistan',t2:'Colombia',diff:1},{md:4,date:'22 Jun',time:'03:00',t1:'New Zealand',t2:'Egypt',diff:2},{md:5,date:'24 Jun',time:'04:00',t1:'Colombia',t2:'DR Congo',diff:1},{md:6,date:'26 Jun',time:'01:00',t1:'Japan',t2:'Sweden',diff:3},{md:7,date:'27 Jun',time:'23:00',t1:'Panama',t2:'England',diff:1}],'Easy 2':[{md:1,date:'12 Jun',time:'21:00',t1:'Canada',t2:'Bosnia and Herzegovina',diff:2},{md:2,date:'16 Jun',time:'21:00',t1:'France',t2:'Senegal',diff:1},{md:3,date:'18 Jun',time:'01:00',t1:'Ghana',t2:'Panama',diff:3},{md:4,date:'22 Jun',time:'00:00',t1:'Uruguay',t2:'Cape Verde',diff:1},{md:5,date:'25 Jun',time:'00:00',t1:'Morocco',t2:'Haiti',diff:1},{md:6,date:'25 Jun',time:'22:00',t1:'Ecuador',t2:'Germany',diff:2},{md:7,date:'27 Jun',time:'05:00',t1:'New Zealand',t2:'Belgium',diff:1}],'Average A':[{md:1,date:'14 Jun',time:'22:00',t1:'Netherlands',t2:'Japan',diff:3},{md:2,date:'16 Jun',time:'00:00',t1:'Saudi Arabia',t2:'Uruguay',diff:1},{md:3,date:'19 Jun',time:'00:00',t1:'Canada',t2:'Qatar',diff:1},{md:4,date:'21 Jun',time:'06:00',t1:'Tunisia',t2:'Japan',diff:2},{md:5,date:'24 Jun',time:'01:00',t1:'Panama',t2:'Croatia',diff:2},{md:6,date:'27 Jun',time:'02:00',t1:'Uruguay',t2:'Spain',diff:2},{md:7,date:'28 Jun',time:'01:30',t1:'DR Congo',t2:'Uzbekistan',diff:4}],'Average B':[{md:1,date:'14 Jun',time:'06:00',t1:'Australia',t2:'Türkiye',diff:2},{md:2,date:'17 Jun',time:'22:00',t1:'England',t2:'Croatia',diff:2},{md:3,date:'19 Jun',time:'03:00',t1:'Mexico',t2:'South Korea',diff:2},{md:4,date:'23 Jun',time:'02:00',t1:'Norway',t2:'Senegal',diff:4},{md:5,date:'24 Jun',time:'21:00',t1:'Switzerland',t2:'Canada',diff:3},{md:6,date:'26 Jun',time:'01:00',t1:'Tunisia',t2:'Netherlands',diff:2},{md:7,date:'28 Jun',time:'04:00',t1:'Jordan',t2:'Argentina',diff:1}],'Average C':[{md:1,date:'14 Jun',time:'00:00',t1:'Brazil',t2:'Morocco',diff:2},{md:2,date:'15 Jun',time:'21:00',t1:'Belgium',t2:'Egypt',diff:2},{md:3,date:'19 Jun',time:'21:00',t1:'USA',t2:'Australia',diff:2},{md:4,date:'21 Jun',time:'21:00',t1:'Belgium',t2:'Iran',diff:1},{md:5,date:'24 Jun',time:'21:00',t1:'Bosnia and Herzegovina',t2:'Qatar',diff:2},{md:6,date:'26 Jun',time:'04:00',t1:'Paraguay',t2:'Australia',diff:4},{md:7,date:'28 Jun',time:'01:30',t1:'Colombia',t2:'Portugal',diff:3}],'Average D':[{md:1,date:'14 Jun',time:'03:00',t1:'Haiti',t2:'Scotland',diff:2},{md:2,date:'17 Jun',time:'03:00',t1:'Argentina',t2:'Algeria',diff:1},{md:3,date:'20 Jun',time:'19:00',t1:'Netherlands',t2:'Sweden',diff:2},{md:4,date:'23 Jun',time:'19:00',t1:'Portugal',t2:'Uzbekistan',diff:1},{md:5,date:'25 Jun',time:'03:00',t1:'South Africa',t2:'South Korea',diff:3},{md:6,date:'26 Jun',time:'21:00',t1:'Senegal',t2:'Iraq',diff:1},{md:7,date:'27 Jun',time:'02:00',t1:'Cape Verde',t2:'Saudi Arabia',diff:5}],'Average E':[{md:1,date:'13 Jun',time:'03:00',t1:'USA',t2:'Paraguay',diff:3},{md:2,date:'15 Jun',time:'04:00',t1:'Sweden',t2:'Tunisia',diff:3},{md:3,date:'20 Jun',time:'00:00',t1:'Scotland',t2:'Morocco',diff:3},{md:4,date:'21 Jun',time:'02:00',t1:'Ecuador',t2:'Curacao',diff:1},{md:5,date:'25 Jun',time:'00:00',t1:'Scotland',t2:'Brazil',diff:2},{md:6,date:'26 Jun',time:'21:00',t1:'Norway',t2:'France',diff:3},{md:7,date:'27 Jun',time:'23:00',t1:'Croatia',t2:'Ghana',diff:2}],'Hard 1':[{md:1,date:'13 Jun',time:'21:00',t1:'Qatar',t2:'Switzerland',diff:1},{md:2,date:'15 Jun',time:'01:00',t1:'Ivory Coast',t2:'Ecuador',diff:4},{md:3,date:'18 Jun',time:'18:00',t1:'Czech Republic',t2:'South Africa',diff:3},{md:4,date:'22 Jun',time:'19:00',t1:'Argentina',t2:'Austria',diff:2},{md:5,date:'23 Jun',time:'22:00',t1:'England',t2:'Ghana',diff:1},{md:6,date:'26 Jun',time:'04:00',t1:'Türkiye',t2:'USA',diff:5},{md:7,date:'28 Jun',time:'04:00',t1:'Algeria',t2:'Austria',diff:3}],'Hard 2':[{md:1,date:'12 Jun',time:'04:00',t1:'South Korea',t2:'Czech Republic',diff:5},{md:2,date:'17 Jun',time:'06:00',t1:'Austria',t2:'Jordan',diff:1},{md:3,date:'20 Jun',time:'05:00',t1:'Türkiye',t2:'Paraguay',diff:4},{md:4,date:'23 Jun',time:'05:00',t1:'Jordan',t2:'Algeria',diff:2},{md:5,date:'25 Jun',time:'03:00',t1:'Czech Republic',t2:'Mexico',diff:3},{md:6,date:'25 Jun',time:'22:00',t1:'Curacao',t2:'Ivory Coast',diff:1},{md:7,date:'27 Jun',time:'05:00',t1:'Egypt',t2:'Iran',diff:4}]};
+
+let currentUser=null,currentGroup=null,activeMD=1;
+let gameData={picks:{},results:{},players:{}};
+
+function loadData(){try{const d=localStorage.getItem('wc26_game');if(d)gameData=JSON.parse(d);}catch(e){}}
+function saveData(){try{localStorage.setItem('wc26_game',JSON.stringify(gameData));}catch(e){}}
+function isDeadlinePassed(md){return new Date()>DEADLINE_TIMES[md-1];}
+function diffPips(d){let h='<span class="diff-pip">';for(let i=1;i<=5;i++)h+=`<span class="pip${i<=d?' on':''}"></span>`;return h+'</span>';}
+function typeBadge(type){return type==='easy'?'<span class="badge badge-easy">easy</span>':type==='hard'?'<span class="badge badge-hard">hard</span>':'<span class="badge badge-avg">average</span>';}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+
+function tryLogin(){
+  const pin=document.getElementById('pin-input').value.trim();
+  const err=document.getElementById('login-error');
+  err.textContent='';
+  if(pin===ADMIN_PIN){currentUser='admin';showScreen('admin');renderAdminResults();return;}
+  const found=Object.entries(GROUP_PINS).find(([g,p])=>p===pin);
+  if(found){
+    currentGroup=found[0];
+    currentUser=gameData.players[currentGroup]||currentGroup;
+    document.getElementById('player-name-bar').textContent=currentUser;
+    document.getElementById('player-group-badge').innerHTML=typeBadge(GROUPS[currentGroup].type);
+    showScreen('player');renderPlayerPicks();return;
+  }
+  err.textContent='Incorrect PIN. Try again.';
+  document.getElementById('pin-input').value='';
+}
+
+function signOut(){
+  currentUser=null;currentGroup=null;activeMD=1;
+  document.getElementById('pin-input').value='';
+  document.getElementById('login-error').textContent='';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#screen-player .tab')[0].classList.add('active');
+  document.querySelectorAll('#screen-admin .tab')[0].classList.add('active');
+  document.querySelectorAll('.player-section').forEach((s,i)=>s.style.display=i===0?'block':'none');
+  document.querySelectorAll('.admin-section').forEach((s,i)=>s.style.display=i===0?'block':'none');
+  showScreen('login');
+}
+
+function playerTab(section,btn){
+  document.querySelectorAll('.player-section').forEach(s=>s.style.display='none');
+  document.querySelectorAll('#screen-player .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('player-'+section).style.display='block';
+  if(btn)btn.classList.add('active');
+  if(section==='my-picks')renderPlayerPicks();
+  else if(section==='my-fixtures')renderPlayerFixtures();
+  else if(section==='standings')renderPlayerStandings();
+}
+
+function adminTab(section,btn){
+  document.querySelectorAll('.admin-section').forEach(s=>s.style.display='none');
+  document.querySelectorAll('#screen-admin .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('admin-'+section).style.display='block';
+  if(btn)btn.classList.add('active');
+  if(section==='results')renderAdminResults();
+  else if(section==='all-picks')renderAdminAllPicks();
+  else if(section==='standings')renderAdminStandings();
+  else if(section==='settings')renderAdminSettings();
+}
+
+function renderPlayerPicks(){
+  const el=document.getElementById('player-my-picks');
+  const fx=FIXTURES[currentGroup];
+  const deadline=MATCHDAYS[activeMD-1].deadline;
+  const locked=isDeadlinePassed(activeMD);
+  let h=`<div class="md-nav">`;
+  MATCHDAYS.forEach(({md})=>{
+    const hasPick=!!gameData.picks[`${currentGroup}_md${md}`];
+    const lk=isDeadlinePassed(md);
+    h+=`<button class="md-btn${md===activeMD?' active':''}" onclick="activeMD=${md};renderPlayerPicks()">${lk?'🔒 ':''}MD${md}${hasPick?' ✓':''}</button>`;
+  });
+  h+=`</div>`;
+  h+=`<div class="section-header"><span class="section-title">Matchday ${activeMD}</span><span class="deadline-badge">${locked?'🔒 Closed':'⏰ Deadline: '+deadline}</span></div>`;
+  if(locked)h+=`<div class="notice">🔒 The deadline for matchday ${activeMD} has passed. Your pick is locked in.</div>`;
+  const f=fx[activeMD-1];
+  const key=`${currentGroup}_md${activeMD}`;
+  const pick=gameData.picks[key];
+  h+=`<div class="pick-card${locked?' locked':''}">
+    <div class="pick-meta"><span>${currentGroup}</span>${diffPips(f.diff)}</div>
+    <div class="pick-match">${f.t1} vs ${f.t2}</div>
+    <div class="pick-date">📅 ${f.date} · ${f.time}</div>
+    <div class="pick-options">
+      <button class="pick-btn${pick==='home'?' sel-home':''}" onclick="submitPick('home')"${locked?' disabled':''}>${f.t1}</button>
+      <button class="draw-btn${pick==='draw'?' sel-draw':''}" onclick="submitPick('draw')"${locked?' disabled':''}>Draw</button>
+      <button class="pick-btn${pick==='away'?' sel-away':''}" onclick="submitPick('away')"${locked?' disabled':''}>${f.t2}</button>
+    </div>
+    <div class="pick-confirm${pick?' made':''}">
+      ${pick?'✓ Locked in: '+(pick==='home'?f.t1+' to win':pick==='away'?f.t2+' to win':'Draw'):'No pick yet — select above'}
+    </div>
+    ${pick&&!locked?`<div style="text-align:center;margin-top:8px"><button onclick="clearMyPick()" style="font-size:11px;color:#999;background:none;border:none;cursor:pointer;text-decoration:underline">Clear my pick</button></div>`:''}
+  </div>`;
+  el.innerHTML=h;
+}
+
+function submitPick(pick){
+  if(isDeadlinePassed(activeMD))return;
+  gameData.picks[`${currentGroup}_md${activeMD}`]=pick;
+  saveData();renderPlayerPicks();
+}
+
+function clearMyPick(){
+  if(isDeadlinePassed(activeMD))return;
+  delete gameData.picks[`${currentGroup}_md${activeMD}`];
+  saveData();renderPlayerPicks();
+}
+
+function renderPlayerFixtures(){
+  const el=document.getElementById('player-my-fixtures');
+  const fx=FIXTURES[currentGroup];
+  const g=GROUPS[currentGroup];
+  let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="font-size:15px;font-weight:600">${currentGroup}</span>${typeBadge(g.type)}<span style="font-size:12px;color:#999;margin-left:auto">avg difficulty ${g.avg.toFixed(2)}</span></div>`;
+  fx.forEach(f=>{
+    const key=`${currentGroup}_md${f.md}`;
+    const pick=gameData.picks[key];
+    const res=gameData.results[key];
+    let pts='';
+    if(pick&&res){
+      if(pick===res)pts=res==='draw'?'<span style="color:#1a6e3c;font-weight:700">+4</span>':'<span style="color:#1a6e3c;font-weight:700">+3</span>';
+      else if(pick!=='draw'&&res==='draw')pts='<span style="color:#1d4ed8;font-weight:700">+1</span>';
+      else pts='<span style="color:#991b1b">0</span>';
+    }
+    h+=`<div class="fixture-row-inner">
+      <span style="font-size:11px;color:#999">MD${f.md} · ${f.date}</span>
+      <span style="font-size:13px">${f.t1} <span style="color:#bbb">vs</span> ${f.t2}</span>
+      ${diffPips(f.diff)}
+      ${pts}
+    </div>`;
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function calcPoints(group){
+  let pts=0,correct=0,wrong=0,partial=0,pending=0;
+  for(let md=1;md<=7;md++){
+    const key=`${group}_md${md}`;
+    const pick=gameData.picks[key],res=gameData.results[key];
+    if(!pick||!res){pending++;continue;}
+    if(pick===res){res==='draw'?pts+=4:pts+=3;correct++;}
+    else if(pick!=='draw'&&res==='draw'){pts+=1;partial++;}
+    else wrong++;
+  }
+  return{pts,correct,wrong,partial,pending};
+}
+
+function renderPlayerStandings(){
+  const el=document.getElementById('player-standings');
+  const rows=Object.keys(GROUPS).map(g=>({g,name:gameData.players[g]||g,...calcPoints(g)})).sort((a,b)=>b.pts-a.pts);
+  let h=`<div class="card" style="padding:0;overflow:hidden"><table class="lboard-table"><thead><tr><th>#</th><th>Player</th><th style="text-align:center">✓</th><th style="text-align:right">Pts</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const isYou=r.g===currentGroup;
+    h+=`<tr${isYou?' class="you"':''}><td class="rank-col">${i+1}</td><td>${r.name}${isYou?' <span style="font-size:11px;color:#999">(you)</span>':''}</td><td style="text-align:center;font-size:12px;color:#888">${r.correct||'-'}</td><td class="pts-col">${r.pts}</td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  el.innerHTML=h;
+}
+
+function renderAdminResults(){
+  const el=document.getElementById('admin-results');
+  let h=`<div class="md-nav">`;
+  MATCHDAYS.forEach(({md})=>{
+    const done=Object.keys(GROUPS).filter(g=>gameData.results[`${g}_md${md}`]).length;
+    h+=`<button class="md-btn${md===activeMD?' active':''}" onclick="activeMD=${md};renderAdminResults()">MD${md}${done>0?` <span style="font-size:10px;opacity:0.7">${done}/9</span>`:''}`;
+    h+=`</button>`;
+  });
+  h+=`<button class="reset-btn" onclick="clearMDResults(${activeMD})">🗑 Clear MD${activeMD}</button></div><div class="admin-grid">`;
+  Object.entries(FIXTURES).forEach(([group,fx])=>{
+    const f=fx[activeMD-1];
+    const key=`${group}_md${activeMD}`;
+    const res=gameData.results[key];
+    const pick=gameData.picks[key];
+    const player=gameData.players[group]||group;
+    h+=`<div class="admin-card">
+      <div style="font-size:11px;color:#999;margin-bottom:2px">${group} — ${player}</div>
+      <div class="admin-match">${f.t1} vs ${f.t2}</div>
+      <div class="admin-meta">${f.date} · ${f.time}</div>
+      <div class="result-row">
+        <button class="result-btn${res==='home'?' set-win':''}" onclick="setResult('${group}',${activeMD},'home')">${f.t1}</button>
+        <button class="result-btn${res==='draw'?' set-draw':''}" onclick="setResult('${group}',${activeMD},'draw')">Draw</button>
+        <button class="result-btn${res==='away'?' set-win':''}" onclick="setResult('${group}',${activeMD},'away')">${f.t2}</button>
+        ${res?`<button class="clear-x" onclick="clearResult('${group}',${activeMD})" title="Clear">✕</button>`:''}
+      </div>
+      <div class="picks-summary">
+        <div class="picks-row"><span>Their pick:</span><span style="font-weight:600">${pick?(pick==='home'?f.t1+' win':pick==='away'?f.t2+' win':'Draw'):'<span style="color:#ccc">no pick yet</span>'}</span></div>
+        ${pick&&res?`<div class="picks-row"><span>Points:</span><span style="font-weight:700;color:${pick===res?'#1a6e3c':(pick!=='draw'&&res==='draw'?'#1d4ed8':'#991b1b')}">${pick===res?(res==='draw'?'4 pts':'3 pts'):(pick!=='draw'&&res==='draw'?'1 pt':'0 pts')}</span></div>`:''}
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  el.innerHTML=h;
+}
+
+function setResult(group,md,res){gameData.results[`${group}_md${md}`]=res;saveData();renderAdminResults();}
+function clearResult(group,md){delete gameData.results[`${group}_md${md}`];saveData();renderAdminResults();}
+function clearMDResults(md){if(!confirm(`Clear all results for Matchday ${md}?`))return;Object.keys(GROUPS).forEach(g=>delete gameData.results[`${g}_md${md}`]);saveData();renderAdminResults();}
+
+function renderAdminAllPicks(){
+  const el=document.getElementById('admin-all-picks');
+  let h=`<div class="md-nav">`;
+  MATCHDAYS.forEach(({md})=>{
+    const done=Object.keys(GROUPS).filter(g=>gameData.picks[`${g}_md${md}`]).length;
+    h+=`<button class="md-btn${md===activeMD?' active':''}" onclick="activeMD=${md};renderAdminAllPicks()">MD${md}${done>0?` <span style="font-size:10px;opacity:0.7">${done}/9</span>`:''}`;
+    h+=`</button>`;
+  });
+  h+=`</div>`;
+  const locked=isDeadlinePassed(activeMD);
+  if(!locked){h+=`<div class="notice">👁 Picks for matchday ${activeMD} are hidden until the deadline passes to keep it fair.</div>`;el.innerHTML=h;return;}
+  h+=`<div class="admin-grid">`;
+  Object.entries(FIXTURES).forEach(([group,fx])=>{
+    const f=fx[activeMD-1];
+    const key=`${group}_md${activeMD}`;
+    const pick=gameData.picks[key];
+    const player=gameData.players[group]||group;
+    h+=`<div class="admin-card">
+      <div style="font-size:11px;color:#999;margin-bottom:2px">${group} — ${player}</div>
+      <div class="admin-match">${f.t1} vs ${f.t2}</div>
+      <div style="font-size:13px;margin-top:8px;font-weight:600;color:${pick?'#1a1a1a':'#ccc'}">
+        ${pick?(pick==='home'?'→ '+f.t1+' to win':pick==='away'?'→ '+f.t2+' to win':'→ Draw'):'No pick submitted'}
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  el.innerHTML=h;
+}
+
+function renderAdminStandings(){
+  const el=document.getElementById('admin-standings');
+  const rows=Object.keys(GROUPS).map(g=>({g,name:gameData.players[g]||g,type:GROUPS[g].type,...calcPoints(g)})).sort((a,b)=>b.pts-a.pts);
+  let h=`<div class="card" style="padding:0;overflow:hidden"><table class="lboard-table"><thead><tr><th>#</th><th>Player</th><th>Group</th><th style="text-align:center">✓</th><th style="text-align:center">+1</th><th style="text-align:center">✗</th><th style="text-align:right">Pts</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    h+=`<tr><td class="rank-col">${i+1}</td><td style="font-weight:600">${r.name}</td><td style="font-size:11px;color:#999">${r.g} ${typeBadge(r.type)}</td><td style="text-align:center;font-size:12px;color:#1a6e3c">${r.correct||'-'}</td><td style="text-align:center;font-size:12px;color:#1d4ed8">${r.partial||'-'}</td><td style="text-align:center;font-size:12px;color:#991b1b">${r.wrong||'-'}</td><td class="pts-col">${r.pts}</td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  el.innerHTML=h;
+}
+
+function renderAdminSettings(){
+  const el=document.getElementById('admin-settings');
+  let h=`<div class="card"><div style="font-size:15px;font-weight:600;margin-bottom:1rem">Player names & PINs</div>
+  <div class="notice" style="margin-bottom:1rem">Share each player's PIN after the draw. Update names here once you know the assignments.</div>`;
+  Object.entries(GROUP_PINS).forEach(([group,pin])=>{
+    const name=gameData.players[group]||'';
+    h+=`<div class="settings-row">
+      <span style="font-size:12px;color:#666">${group} ${typeBadge(GROUPS[group].type)}</span>
+      <input class="settings-input" value="${name}" placeholder="Player name" onchange="updatePlayerName('${group}',this.value)"/>
+      <span class="pin-display">${pin}</span>
+    </div>`;
+  });
+  h+=`</div>
+  <div class="card" style="margin-top:10px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">Admin PIN</div>
+  <div style="font-size:13px;color:#666">Your admin PIN is <span style="font-family:monospace;font-weight:700;font-size:16px;color:#1a1a1a;letter-spacing:4px">${ADMIN_PIN}</span></div></div>
+  <div style="margin-top:12px"><button class="reset-btn" style="margin-left:0;font-size:12px;padding:7px 16px" onclick="resetEverything()">🗑 Reset all picks & results</button></div>`;
+  el.innerHTML=h;
+}
+
+function updatePlayerName(group,name){gameData.players[group]=name;saveData();}
+function resetEverything(){if(!confirm('Reset ALL picks and results for all players? This cannot be undone.'))return;gameData.picks={};gameData.results={};saveData();renderAdminResults();}
+
+loadData();
+</script>
+</body>
+</html>
